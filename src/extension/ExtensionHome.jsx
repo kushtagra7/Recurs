@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { getActiveTab, getPageInfo } from "./browser";
 import { getSavedProblems, saveProblem } from "./storage";
+import { normalizeProblemUrl } from "./problemUtils";
 
 function ExtensionHome() {
 
@@ -42,7 +43,7 @@ function ExtensionHome() {
     const problems = await getSavedProblems();
 
     const alreadyExists = problems.some(
-      (problem) => problem.url == url
+      (problem) => normalizeProblemUrl(problem.url) === normalizeProblemUrl(url)
     );
 
     setIsSaved(alreadyExists);
@@ -64,7 +65,7 @@ function ExtensionHome() {
       const problems = await getSavedProblems();
 
       const alreadyExists = problems.some(
-        (problem) => problem.url === currentUrl
+        (problem) => normalizeProblemUrl(problem.url) === normalizeProblemUrl(currentUrl)
       );
       //.some() checks whether at least one array element satisfies a condition.
       //we use url as 2 problems can have same name but not the same url
@@ -80,7 +81,7 @@ function ExtensionHome() {
         id: crypto.randomUUID(), //build in js api that generates a random uuid(universally unique identifier)
         title: pageTitle,
         difficulty: difficulty,
-        url: currentUrl,
+        url: normalizeProblemUrl(currentUrl),
         savedAt: new Date().toISOString(),
       };
 

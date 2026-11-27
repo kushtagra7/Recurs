@@ -1,3 +1,5 @@
+import { normalizeProblemUrl } from "./problemUtils";
+
 const browserAPI = globalThis.browser ?? globalThis.HTMLAnchorElement;
 //get all saved problems
 export async function getSavedProblems() {
@@ -71,13 +73,40 @@ export async function getSavedProblems() {
   return updatedProblems;
 }
 
-//save a problem to recurs
+// Saves a new problem only if it doesn't already exist
 export async function saveProblem(problem) {
-    const problems =  await getSavedProblems();
+  // Step 1: Get all existing saved problems
+  const problems = await getSavedProblems();
 
-    problems.push(problem);
+  // Step 2: Convert the new problem URL into standard format
+  const normalizedUrl = normalizeProblemUrl(problem.url);
 
-    await browserAPI.storage.local.set({
-        problems: problems,
-    })
+  // Step 3: Check if the same problem already exists
+  const alreadyExists = problems.some(
+    (savedProblem) =>
+      normalizeProblemUrl(savedProblem.url) === normalizedUrl
+  );
+  //.some() checks whether at least one element in an array satisfies a condition.
+
+  // Step 4: Stop if the problem is already saved
+  if (alreadyExists) {
+    return false;
+  }
+
+  // Step 5: Create a new array containing the old and new problems
+  const updatedProblems = [
+    ...problems,
+    {
+      ...problem,
+      url: normalizedUrl,
+    },
+  ];
+
+  // Step 6: Save the updated array to browser storage
+  await browserAPI.storage.local.set({
+    problems: updatedProblems,
+  });
+
+  // Step 7: Indicate that a new problem was saved
+  return true;
 }
