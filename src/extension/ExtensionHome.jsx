@@ -92,11 +92,19 @@ function ExtensionHome() {
 
     } catch (error) {
       console.error("Failed to save problems:", error);
-      setSaveError("Couldn't save this problem. Try Again");
-    } finally{
-      setIsSaving(false);
+
+    // Show a specific message if problem information is incomplete
+    if (error.message.startsWith("Incomplete problem details")) {
+      setSaveError(error.message);
+    } else {
+      // Show a general message for other errors
+      setSaveError("Couldn't save this problem. Try again.");
     }
+
+  } finally {
+  setIsSaving(false);
   }
+}
 
   return (
     <div>

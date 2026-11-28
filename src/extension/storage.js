@@ -75,38 +75,65 @@ export async function getSavedProblems() {
 
 // Saves a new problem only if it doesn't already exist
 export async function saveProblem(problem) {
-  // Step 1: Get all existing saved problems
-  const problems = await getSavedProblems();
-
-  // Step 2: Convert the new problem URL into standard format
+  // STEP 1: Normalize the URL
   const normalizedUrl = normalizeProblemUrl(problem.url);
 
-  // Step 3: Check if the same problem already exists
+  // STEP 2: Clean the title and difficulty
+  const title =
+    typeof problem.title === "string" //checks if problems title is actually a string
+      ? problem.title.trim() //.trim removes unnecessary spaces 
+      : "";
+
+  const difficulty =
+    typeof problem.difficulty === "string"
+      ? problem.difficulty.trim()
+      : "";
+
+  // STEP 3: Validate the normalized URL
+  const validUrl =
+    /^https:\/\/leetcode\.com\/problems\/[a-z0-9-]+\/$/.test( //this returns either true or false it checks whether the normalized url follows the format of the url
+      normalizedUrl
+    );
+
+  // STEP 4: Reject incomplete or invalid data
+  if (
+    !title ||
+    !["Easy", "Medium", "Hard"].includes(difficulty) ||
+    !validUrl
+  ) {
+    throw new Error(
+      "Incomplete problem details. Refresh the LeetCode tab and try again."
+    );
+  }
+
+  // STEP 5: Retrieve existing problems
+  const problems = await getSavedProblems();
+
+  // STEP 6: Check whether the problem already exists
   const alreadyExists = problems.some(
     (savedProblem) =>
       normalizeProblemUrl(savedProblem.url) === normalizedUrl
   );
-  //.some() checks whether at least one element in an array satisfies a condition.
 
-  // Step 4: Stop if the problem is already saved
   if (alreadyExists) {
     return false;
   }
 
-  // Step 5: Create a new array containing the old and new problems
+  // STEP 7: Add the validated problem
   const updatedProblems = [
     ...problems,
     {
       ...problem,
+      title,
+      difficulty,
       url: normalizedUrl,
     },
   ];
 
-  // Step 6: Save the updated array to browser storage
+  // STEP 8: Save to browser storage
   await browserAPI.storage.local.set({
     problems: updatedProblems,
   });
 
-  // Step 7: Indicate that a new problem was saved
   return true;
 }

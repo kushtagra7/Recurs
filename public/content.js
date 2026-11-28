@@ -8,7 +8,7 @@
 //this makes the title of the problem very cleaner in the extesion
 const browserAPI = globalThis.browser ?? globalThis.chrome;
 function getProblemTitle(){
-    const pageTitle = document.title;
+    const pageTitle = document.title; //extracts the title
 
     return pageTitle
         .replace(" - LeetCode","") //removes leetcode
